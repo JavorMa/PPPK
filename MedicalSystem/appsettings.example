@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=medical_db;Username=YOUR_USER;Password=YOUR_PASS"
+  }
+}
