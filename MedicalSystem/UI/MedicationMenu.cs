@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Entities;
+﻿using MedicalSystem.Entities;
 using MedicalSystem.Services;
 
 namespace MedicalSystem.UI;
@@ -35,7 +29,8 @@ public class MedicationMenu(MedicationService service)
                 break;
             case "3":
                 Console.Write("ID lijeka: ");
-                service.Delete(int.Parse(Console.ReadLine()!));
+                if (ConsoleHelper.ReadInt() is not { } mid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
+                service.Delete(mid);
                 Console.WriteLine("Lijek obrisan.");
                 break;
             default: Console.WriteLine("Nepoznata opcija."); break;

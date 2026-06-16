@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Entities;
+﻿using MedicalSystem.Entities;
 using MedicalSystem.Services;
 
 namespace MedicalSystem.UI;
@@ -30,9 +24,12 @@ public class PrescriptionMenu(PrescriptionService service)
                                       $"Stanje: {r.Condition} | dr. {r.Doctor?.LastName}");
                 break;
             case "2":
-                Console.Write("ID pacijenta: "); var pid = int.Parse(Console.ReadLine()!);
-                Console.Write("ID lijeka: "); var mid = int.Parse(Console.ReadLine()!);
-                Console.Write("ID liječnika: "); var did = int.Parse(Console.ReadLine()!);
+                Console.Write("ID pacijenta: ");
+                if (ConsoleHelper.ReadInt() is not { } pid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
+                Console.Write("ID lijeka: ");
+                if (ConsoleHelper.ReadInt() is not { } mid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
+                Console.Write("ID liječnika: ");
+                if (ConsoleHelper.ReadInt() is not { } did) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
                 Console.Write("Doza (npr. 10mg): "); var dose = Console.ReadLine()!;
                 Console.Write("Učestalost: "); var freq = Console.ReadLine()!;
                 Console.Write("Stanje: "); var cond = Console.ReadLine()!;
@@ -49,7 +46,8 @@ public class PrescriptionMenu(PrescriptionService service)
                 break;
             case "3":
                 Console.Write("ID recepta: ");
-                service.Delete(int.Parse(Console.ReadLine()!));
+                if (ConsoleHelper.ReadInt() is not { } rid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
+                service.Delete(rid);
                 Console.WriteLine("Recept obrisan.");
                 break;
             default: Console.WriteLine("Nepoznata opcija."); break;

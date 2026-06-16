@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Text;
 using System.Reflection;
 using System.Linq.Expressions;
+using MiniOrm.Attributes;
 using Npgsql;
 
 namespace MiniOrm.Expressions;
@@ -46,8 +43,8 @@ public class WhereExpressionVisitor : ExpressionVisitor
         if (node.Expression is ParameterExpression)
         {
             // Traži @Column atribut za pravi naziv stupca
-            var prop = node.Member as System.Reflection.PropertyInfo;
-            var colAttr = prop?.GetCustomAttribute<MiniOrm.Attributes.ColumnAttribute>();
+            var prop = node.Member as PropertyInfo;
+            var colAttr = prop?.GetCustomAttribute<ColumnAttribute>();
             _sql.Append(colAttr?.Name ?? node.Member.Name.ToLower());
         }
         else

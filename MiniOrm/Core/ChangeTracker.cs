@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.Reflection;
+﻿using System.Reflection;
 
 namespace MiniOrm.Core;
 
@@ -50,9 +44,6 @@ public class ChangeTracker
 
     public EntityEntry? GetEntry(object entity) =>
         _entries.FirstOrDefault(e => ReferenceEquals(e.Entity, entity));
-
-    public IEnumerable<EntityEntry> GetByState(EntityState state) =>
-        _entries.Where(e => e.State == state);
 
     public void Clear() => _entries.Clear();
 }

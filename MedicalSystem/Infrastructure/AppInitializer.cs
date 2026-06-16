@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Data;
+﻿using MedicalSystem.Data;
 using MedicalSystem.Entities;
 using MiniOrm.Migrations;
+using Npgsql;
 
 namespace MedicalSystem.Infrastructure;
 
@@ -20,7 +15,7 @@ public class AppInitializer(MedicalContext context, string connectionString)
 
     private void RunMigrations()
     {
-        var conn = GetConnection();
+        using var conn = GetConnection();
         var runner = new MigrationRunner(conn);
         var generator = new MigrationGenerator(conn);
 
@@ -48,9 +43,9 @@ public class AppInitializer(MedicalContext context, string connectionString)
         Console.WriteLine("[Seed] Liječnici dodani.");
     }
 
-    private Npgsql.NpgsqlConnection GetConnection()
+    private NpgsqlConnection GetConnection()
     {
-        var conn = new Npgsql.NpgsqlConnection(connectionString);
+        var conn = new NpgsqlConnection(connectionString);
         conn.Open();
         return conn;
     }

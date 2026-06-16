@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.Reflection;
+﻿using System.Reflection;
 using MiniOrm.Attributes;
 
 namespace MiniOrm.Mapping;
@@ -32,10 +26,14 @@ public class EntityMap
 
 public static class EntityMapper
 {
+    private static readonly Dictionary<Type, EntityMap> _cache = new();
+
     public static EntityMap GetMap<T>() => GetMap(typeof(T));
 
     public static EntityMap GetMap(Type type)
     {
+        if (_cache.TryGetValue(type, out var cached)) return cached;
+
         var tableAttr = type.GetCustomAttribute<TableAttribute>()
             ?? throw new InvalidOperationException($"Klasa '{type.Name}' nema [Table] atribut.");
 
@@ -67,6 +65,8 @@ public static class EntityMapper
             });
         }
 
-        return new EntityMap { TableName = tableAttr.Name, Columns = columns };
+        var map = new EntityMap { TableName = tableAttr.Name, Columns = columns };
+        _cache[type] = map;
+        return map;
     }
 }

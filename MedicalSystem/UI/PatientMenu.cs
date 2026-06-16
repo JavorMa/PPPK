@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Entities;
+﻿using MedicalSystem.Entities;
 using MedicalSystem.Services;
 
 namespace MedicalSystem.UI;
@@ -48,7 +42,8 @@ public class PatientMenu(PatientService service)
         Console.Write("Prezime: "); p.LastName = Console.ReadLine()!;
         Console.Write("OIB: "); p.Oib = Console.ReadLine()!;
         Console.Write("Datum rođenja (dd.MM.yyyy): ");
-        p.DateOfBirth = DateTime.ParseExact(Console.ReadLine()!, "dd.MM.yyyy", null);
+        if (ConsoleHelper.ReadDate() is not { } dob) { Console.WriteLine("Neispravan format datuma — očekivan dd.MM.yyyy."); return; }
+        p.DateOfBirth = dob;
         Console.Write("Spol (M/Ž): "); p.Gender = Console.ReadLine()!;
         Console.Write("Adresa boravišta: "); p.ResidenceAddress = Console.ReadLine();
         Console.Write("Adresa prebivališta: "); p.DomicileAddress = Console.ReadLine();
@@ -59,7 +54,8 @@ public class PatientMenu(PatientService service)
     private void Uredi()
     {
         Console.Write("ID pacijenta: ");
-        var p = service.GetById(int.Parse(Console.ReadLine()!));
+        if (ConsoleHelper.ReadInt() is not { } editId) { Console.WriteLine("Neispravan unos — očekivan broj."); return; }
+        var p = service.GetById(editId);
         if (p == null) { Console.WriteLine("Pacijent nije pronađen."); return; }
 
         Console.Write($"Ime [{p.FirstName}]: ");
@@ -81,7 +77,8 @@ public class PatientMenu(PatientService service)
     private void Obrisi()
     {
         Console.Write("ID pacijenta: ");
-        service.Delete(int.Parse(Console.ReadLine()!));
+        if (ConsoleHelper.ReadInt() is not { } delId) { Console.WriteLine("Neispravan unos — očekivan broj."); return; }
+        service.Delete(delId);
         Console.WriteLine("Pacijent obrisan.");
     }
 

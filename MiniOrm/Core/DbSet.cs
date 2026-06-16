@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using MiniOrm.Expressions;
 using MiniOrm.Mapping;
 using Npgsql;
@@ -15,7 +9,7 @@ public class DbSet<T>(NpgsqlConnection connection, ChangeTracker changeTracker) 
 {
     private readonly EntityMap _map = EntityMapper.GetMap<T>();
 
-    // ------------------------------------------------------------------ READ
+    //  READ
 
     public List<T> ToList(string? whereClause = null, IEnumerable<NpgsqlParameter>? parameters = null,
                           string? orderBy = null)
@@ -54,7 +48,7 @@ public class DbSet<T>(NpgsqlConnection connection, ChangeTracker changeTracker) 
         return ToList($"{pk.ColumnName} = @id", [param]).FirstOrDefault();
     }
 
-    // ----------------------------------------------------------------- WRITE (staged)
+    //  WRITE 
 
     public void Add(T entity)
     {
@@ -79,7 +73,7 @@ public class DbSet<T>(NpgsqlConnection connection, ChangeTracker changeTracker) 
             changeTracker.Track(entity, EntityState.Deleted);
     }
 
-    // ------------------------------------------------- Internally used by DbContext
+    //  Internally used by DbContext
 
     internal void ExecuteInsert(T entity)
     {
@@ -118,7 +112,7 @@ public class DbSet<T>(NpgsqlConnection connection, ChangeTracker changeTracker) 
         cmd.ExecuteNonQuery();
     }
 
-    // -------------------------------------------- Table creation (migrations)
+    //  Table creation (migrations)
 
     public string GetCreateTableSql() => QueryBuilder.CreateTable(_map);
 

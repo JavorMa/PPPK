@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Data;
+﻿using MedicalSystem.Data;
 using MedicalSystem.Entities;
 
 namespace MedicalSystem.Services;
@@ -21,6 +15,11 @@ public class MedicalHistoryService(MedicalContext context)
 
     public void Add(MedicalHistory history)
     {
+        if (context.Patients.Find(history.PatientId) == null)
+            throw new InvalidOperationException($"Pacijent ID={history.PatientId} ne postoji.");
+        if (context.Doctors.Find(history.DoctorId) == null)
+            throw new InvalidOperationException($"Liječnik ID={history.DoctorId} ne postoji.");
+
         context.MedicalHistory.Add(history);
         context.SaveChanges();
     }

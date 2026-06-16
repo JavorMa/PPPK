@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace MiniOrm.Mapping;
+﻿namespace MiniOrm.Mapping;
 
 public static class TypeMapper
 {
@@ -32,7 +26,4 @@ public static class TypeMapper
 
         throw new NotSupportedException($"Tip '{type.Name}' nije podržan.");
     }
-
-    public static bool IsNullable(Type type) =>
-        Nullable.GetUnderlyingType(type) != null;
 }

@@ -1,6 +1,4 @@
-﻿
-
-using MedicalSystem.Data;
+﻿using MedicalSystem.Data;
 using MedicalSystem.Infrastructure;
 using MedicalSystem.Services;
 using MedicalSystem.UI;

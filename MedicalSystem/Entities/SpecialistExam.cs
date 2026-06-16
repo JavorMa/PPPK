@@ -1,14 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using MiniOrm.Attributes;
 
 namespace MedicalSystem.Entities;
-
-public enum ExamType { CT, MR, ULTRA, EKG, ECHO, OKO, DERM, DENTA, MAMMO, EEG }
 
 [Table("specialist_exams")]
 public class SpecialistExam

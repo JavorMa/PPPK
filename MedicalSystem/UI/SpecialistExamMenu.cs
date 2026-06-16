@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Entities;
+﻿using MedicalSystem.Entities;
 using MedicalSystem.Services;
 
 namespace MedicalSystem.UI;
@@ -30,12 +24,14 @@ public class SpecialistExamMenu(SpecialistExamService service)
                                       $"dr. {e.Specialist?.LastName} | {e.ScheduledAt:dd.MM.yyyy HH:mm}");
                 break;
             case "2":
-                Console.Write("ID pacijenta: "); var pid = int.Parse(Console.ReadLine()!);
-                Console.Write("ID specijalista: "); var sid = int.Parse(Console.ReadLine()!);
+                Console.Write("ID pacijenta: ");
+                if (ConsoleHelper.ReadInt() is not { } pid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
+                Console.Write("ID specijalista: ");
+                if (ConsoleHelper.ReadInt() is not { } sid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
                 Console.WriteLine("Vrsta (CT/MR/ULTRA/EKG/ECHO/OKO/DERM/DENTA/MAMMO/EEG): ");
                 Console.Write("Odabir: "); var tip = Console.ReadLine()!;
                 Console.Write("Termin (dd.MM.yyyy HH:mm): ");
-                var termin = DateTime.ParseExact(Console.ReadLine()!, "dd.MM.yyyy HH:mm", null);
+                if (ConsoleHelper.ReadDate("dd.MM.yyyy HH:mm") is not { } termin) { Console.WriteLine("Neispravan format datuma — očekivan dd.MM.yyyy HH:mm."); break; }
                 service.Add(new SpecialistExam
                 {
                     PatientId = pid,
@@ -47,7 +43,8 @@ public class SpecialistExamMenu(SpecialistExamService service)
                 break;
             case "3":
                 Console.Write("ID pregleda: ");
-                service.Delete(int.Parse(Console.ReadLine()!));
+                if (ConsoleHelper.ReadInt() is not { } eid) { Console.WriteLine("Neispravan unos — očekivan broj."); break; }
+                service.Delete(eid);
                 Console.WriteLine("Pregled obrisan.");
                 break;
             default: Console.WriteLine("Nepoznata opcija."); break;

@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MedicalSystem.Data;
+﻿using MedicalSystem.Data;
 using MedicalSystem.Entities;
+using Npgsql;
 
 namespace MedicalSystem.Services;
 
@@ -19,8 +15,17 @@ public class PatientService(MedicalContext context)
 
     public void Add(Patient patient)
     {
-        context.Patients.Add(patient);
-        context.SaveChanges();
+        try
+        {
+            context.Patients.Add(patient);
+            context.SaveChanges();
+        }
+        catch (Exception ex) when (ex.InnerException is PostgresException pg)
+        {
+            if (pg.SqlState == "23505")
+                throw new InvalidOperationException($"Pacijent s OIB-om '{patient.Oib}' već postoji.");
+            throw;
+        }
     }
 
     public void Update(Patient patient)
@@ -34,15 +39,13 @@ public class PatientService(MedicalContext context)
         var patient = GetById(id)
             ?? throw new InvalidOperationException($"Pacijent ID={id} ne postoji.");
 
-        // Briši sve ovisne zapise prije brisanja pacijenta
+        // kaskadano brisanje povezanih entiteta
         foreach (var pr in context.Prescriptions.Where(x => x.PatientId == id))
             context.Prescriptions.Remove(pr);
         foreach (var ex in context.SpecialistExams.Where(x => x.PatientId == id))
             context.SpecialistExams.Remove(ex);
         foreach (var h in context.MedicalHistory.Where(x => x.PatientId == id))
             context.MedicalHistory.Remove(h);
-        context.SaveChanges();
-
         context.Patients.Remove(patient);
         context.SaveChanges();
     }

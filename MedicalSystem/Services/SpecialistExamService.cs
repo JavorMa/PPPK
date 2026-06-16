@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using MedicalSystem.Data;
+﻿using MedicalSystem.Data;
 using MedicalSystem.Entities;
 
 namespace MedicalSystem.Services;
@@ -21,6 +15,11 @@ public class SpecialistExamService(MedicalContext context)
 
     public void Add(SpecialistExam exam)
     {
+        if (context.Patients.Find(exam.PatientId) == null)
+            throw new InvalidOperationException($"Pacijent ID={exam.PatientId} ne postoji.");
+        if (context.Doctors.Find(exam.SpecialistId) == null)
+            throw new InvalidOperationException($"Specijalista ID={exam.SpecialistId} ne postoji.");
+
         context.SpecialistExams.Add(exam);
         context.SaveChanges();
     }

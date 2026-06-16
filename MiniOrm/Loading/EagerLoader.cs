@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using System.Reflection;
 using MiniOrm.Attributes;
 using MiniOrm.Core;
@@ -13,10 +7,10 @@ namespace MiniOrm.Loading;
 
 public static class EagerLoader
 {
-    /// <summary>
+   
     /// Za svaki entitet u listi, učita povezani entitet i postavi navigation property.
     /// Npr: Load(patients, p => p.Doctor, doctors)
-    /// </summary>
+  
     public static void Load<T, TRelated>(
         List<T> entities,
         Expression<Func<T, TRelated?>> navigationExpr,
@@ -63,7 +57,7 @@ public static class EagerLoader
     {
         var pkProp = typeof(TRelated)
             .GetProperties()
-            .FirstOrDefault(p => p.GetCustomAttribute<Attributes.PrimaryKeyAttribute>() != null)
+            .FirstOrDefault(p => p.GetCustomAttribute<PrimaryKeyAttribute>() != null)
             ?? throw new InvalidOperationException($"'{typeof(TRelated).Name}' nema [PrimaryKey].");
 
         return entities.ToDictionary(e => pkProp.GetValue(e)!, e => e);

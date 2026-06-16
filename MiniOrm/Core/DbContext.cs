@@ -1,11 +1,6 @@
 ﻿using Npgsql;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace MiniOrm.Core;
 
@@ -13,6 +8,7 @@ public abstract class DbContext : IDisposable
 {
     private readonly NpgsqlConnection _connection;
     protected readonly ChangeTracker ChangeTracker = new();
+    private readonly Dictionary<Type, object> _dbSetCache = new();
 
     protected DbContext(string connectionString)
     {
@@ -30,9 +26,10 @@ public abstract class DbContext : IDisposable
             if (prop.PropertyType.GetGenericTypeDefinition() != typeof(DbSet<>)) continue;
 
             var entityType = prop.PropertyType.GetGenericArguments()[0];
-            var dbSetType = typeof(DbSet<>).MakeGenericType(entityType);
-            var instance = Activator.CreateInstance(dbSetType, _connection, ChangeTracker);
+            var dbSetType  = typeof(DbSet<>).MakeGenericType(entityType);
+            var instance   = Activator.CreateInstance(dbSetType, _connection, ChangeTracker)!;
             prop.SetValue(this, instance);
+            _dbSetCache[entityType] = instance;
         }
     }
 
@@ -66,36 +63,13 @@ public abstract class DbContext : IDisposable
         catch
         {
             transaction.Rollback();
-            ChangeTracker.Clear(); 
+            ChangeTracker.Clear();
             throw;
         }
     }
 
-    public void EnsureCreated()
-    {
-        foreach (var prop in GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
-        {
-            if (!prop.PropertyType.IsGenericType) continue;
-            if (prop.PropertyType.GetGenericTypeDefinition() != typeof(DbSet<>)) continue;
-
-            var dbSet = prop.GetValue(this)!;
-            var sql = (string)dbSet.GetType().GetMethod("GetCreateTableSql")!.Invoke(dbSet, null)!;
-
-            using var cmd = new NpgsqlCommand(sql, _connection);
-            cmd.ExecuteNonQuery();
-        }
-    }
-
-    private object? GetDbSetFor(Type entityType)
-    {
-        foreach (var prop in GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
-        {
-            if (!prop.PropertyType.IsGenericType) continue;
-            if (prop.PropertyType.GetGenericArguments()[0] == entityType)
-                return prop.GetValue(this);
-        }
-        return null;
-    }
+    private object? GetDbSetFor(Type entityType) =>
+        _dbSetCache.TryGetValue(entityType, out var dbSet) ? dbSet : null;
 
     private static void InvokeDbSetMethod(object dbSet, string method, object entity)
     {
